@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Little Room / සතුටු පුංචි කාමරය — 3D Preschool Game</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Full-Bleed Live 3D Three.js Stage -->
+  <canvas id="game-canvas" aria-label="Happy Little Room 3D Game Stage"></canvas>
+
+  <!-- 2D Floating Visual Effects Layer (Green Checkmarks, Zone Tidy & Streak Badges) -->
+  <div id="fx-layer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       SCREEN 1: WELCOME SCREEN
+       ====================================================================== -->
+  <section id="screen-welcome" class="screen screen--welcome is-active" aria-label="Welcome Screen">
+    <div class="top-corner-actions">
+      <div class="lang-switch" role="group" aria-label="Language Switcher" data-lang-switch>
+        <button type="button" class="lang-btn is-selected" data-set-lang="en">EN</button>
+        <button type="button" class="lang-btn" data-set-lang="si">සිංහල</button>
+      </div>
+      <button class="btn-icon btn-sound-toggle" data-sound-btn title="Toggle Sound" aria-label="Toggle Sound">
+        <span class="sound-icon">🔊</span>
+      </button>
+    </div>
+
+    <div class="welcome-card">
+      <div class="welcome-emblem" aria-hidden="true">
+        <span class="emblem-sun">☀️</span>
+        <span class="emblem-house">🏡</span>
+        <span class="emblem-star">⭐</span>
+      </div>
+      <h1 id="welcome-title" class="game-title">Happy Little Room</h1>
+      <p id="welcome-subtitle" class="game-subtitle">
+        Drag each toy, book &amp; everyday item to its cozy home to build tidy habits and unlock the magic door!
+      </p>
+
+      <!-- Tidy Habit Mode Selector (Free Tidy vs Step-by-Step Routine) -->
+      <div class="mode-selector" role="group" aria-label="Tidy Mode">
+        <button type="button" class="mode-pill is-selected" data-set-mode="free">
+          <span class="mode-pill-icon">🧸</span>
+          <span class="mode-pill-text">
+            <strong data-i18n="modeFree">Free Tidy</strong>
+            <small data-i18n="modeFreeDesc">Tidy items in any order (Ages 3–4)</small>
+          </span>
+        </button>
+        <button type="button" class="mode-pill" data-set-mode="routine">
+          <span class="mode-pill-icon">📋</span>
+          <span class="mode-pill-text">
+            <strong data-i18n="modeRoutine">Step-by-Step Routine</strong>
+            <small data-i18n="modeRoutineDesc">Follow tidy steps in order (Ages 4–6)</small>
+          </span>
+        </button>
+      </div>
+
+      <div class="welcome-buttons">
+        <button id="btn-welcome-play" class="btn-toy btn-toy--green btn-toy--xl">
+          <span class="btn-emoji">▶️</span>
+          <span id="welcome-play-label">Play Level 1</span>
+        </button>
+
+        <div class="welcome-secondary-row">
+          <button id="btn-welcome-levels" class="btn-toy btn-toy--blue">
+            <span class="btn-emoji">🗺️</span>
+            <span data-i18n="levels">Levels</span>
+          </button>
+          <button id="btn-welcome-progress" class="btn-toy btn-toy--amber">
+            <span class="btn-emoji">🏆</span>
+            <span data-i18n="progress">Progress</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="welcome-mini-stats" class="welcome-mini-stats">
+        <span class="mini-pill">⭐ <strong id="welcome-stars">0 / 45</strong> <span data-i18n="starsLabel">Stars</span></span>
+        <span class="mini-pill">🏠 <strong id="welcome-rooms">0 / 15</strong> <span data-i18n="roomsLabel">Rooms</span></span>
+        <span class="mini-pill" id="welcome-rank-pill">🌱 Little Helper</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 2: LEVEL SELECTION SCREEN (15 ROOMS)
+       ====================================================================== -->
+  <section id="screen-levels" class="screen screen--modal" aria-label="Level Selection">
+    <div class="panel-shell panel-shell--wide">
+      <header class="panel-header">
+        <button id="btn-levels-home" class="btn-icon" title="Home" aria-label="Back to Home">🏠</button>
+        <div class="panel-title-wrap">
+          <h2 class="panel-title" data-i18n="chooseRoom">Choose a Room</h2>
+          <p class="panel-subtitle" data-i18n="chooseRoomSub">Clean each room to learn a good habit and unlock the next adventure!</p>
+        </div>
+        <div class="panel-header-right">
+          <div class="lang-switch lang-switch--compact" data-lang-switch>
+            <button type="button" class="lang-btn is-selected" data-set-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-set-lang="si">සිංහල</button>
+          </div>
+          <button id="btn-levels-progress" class="btn-icon" title="My Progress" aria-label="My Progress">🏆</button>
+          <button class="btn-icon btn-sound-toggle" data-sound-btn title="Toggle Sound" aria-label="Toggle Sound">
+            <span class="sound-icon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Quick Mode Switch Bar inside Level Selection too -->
+      <div class="levels-mode-bar">
+        <button type="button" class="mode-chip is-selected" data-set-mode="free">
+          🧸 <span data-i18n="modeFree">Free Tidy</span>
+        </button>
+        <button type="button" class="mode-chip" data-set-mode="routine">
+          📋 <span data-i18n="modeRoutine">Step-by-Step Routine</span>
+        </button>
+      </div>
+
+      <div id="levels-grid" class="levels-grid" role="list">
+        <!-- Dynamically rendered for all 15 levels by js/app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 3: GAMEPLAY HUD SCREEN
+       ====================================================================== -->
+  <section id="screen-gameplay" class="screen screen--hud" aria-label="Gameplay Interface">
+    <!-- Top HUD Bar -->
+    <header class="hud-top">
+      <div class="hud-group hud-group--left">
+        <button id="btn-hud-home" class="btn-hud" title="Home" aria-label="Home">🏠</button>
+        <button id="btn-hud-levels" class="btn-hud" title="Levels" aria-label="Levels">🗺️</button>
+        <div class="level-chip">
+          <span id="hud-level-badge" class="level-chip-icon">🛏️</span>
+          <div class="level-chip-text">
+            <span id="hud-level-num" class="level-chip-num">Level 1</span>
+            <span id="hud-level-name" class="level-chip-name">Clean My Bedroom</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-group--center">
+        <div class="progress-hud-card">
+          <div class="progress-hud-top">
+            <span id="hud-organized-text" class="progress-text">0 / 5 Items Organized</span>
+            <span id="hud-remaining-pill" class="remaining-pill">5 left</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-track">
+            <div id="hud-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="hud-door-pill" class="door-status-pill door-status-pill--locked">
+          <span id="hud-door-icon" class="door-icon">🔒</span>
+          <span id="hud-door-label">Locked</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-group--right">
+        <div class="lang-switch lang-switch--hud" data-lang-switch>
+          <button type="button" class="lang-btn is-selected" data-set-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-set-lang="si">සිංහල</button>
+        </div>
+        <button id="btn-hud-hint" class="btn-hud btn-hud--hint" title="Friendly Hint" aria-label="Show Hint">💡</button>
+        <button id="btn-hud-restart" class="btn-hud" title="Restart Level" aria-label="Restart Level">🔄</button>
+        <button class="btn-hud btn-sound-toggle" data-sound-btn title="Toggle Sound" aria-label="Toggle Sound">
+          <span class="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Routine Mode Step Banner + Good Habit Strip (tucked neatly below top HUD) -->
+    <div class="hud-subbar">
+      <div id="hud-routine-pill" class="routine-pill is-hidden">
+        <span class="routine-pill-icon">📋</span>
+        <strong id="hud-routine-step">Step 1/3:</strong>
+        <span id="hud-routine-goal">Put away Toy Basket first!</span>
+      </div>
+      <div id="hud-streak-pill" class="streak-pill is-hidden">
+        <span>✨</span>
+        <span id="hud-streak-text">Neat Streak x3!</span>
+      </div>
+    </div>
+
+    <!-- Floating Educational Object Name Pill (shows EN or සිංහල when picking up an object) -->
+    <div id="object-name-pill" class="object-name-pill" aria-live="polite">
+      <span id="object-color-dot" class="object-color-dot"></span>
+      <span id="object-name-text" class="object-name-text">Teddy Bear</span>
+    </div>
+
+    <!-- Bottom Bar: Gentle 3D Room Peek Buttons + Friendly Feedback/Habit Banner -->
+    <footer class="hud-bottom">
+      <div class="peek-controls" aria-label="Room Camera View">
+        <button type="button" id="btn-peek-left" class="btn-peek" title="Peek Left" aria-label="Peek Left">◀</button>
+        <button type="button" id="btn-peek-center" class="btn-peek is-active" title="Center View" aria-label="Center View">●</button>
+        <button type="button" id="btn-peek-right" class="btn-peek" title="Peek Right" aria-label="Peek Right">▶</button>
+      </div>
+
+      <div id="feedback-banner" class="feedback-banner">
+        <span id="feedback-emoji" class="feedback-emoji">✨</span>
+        <span id="feedback-text" class="feedback-text">Drag each item to its right home to unlock the door!</span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 4: LEVEL COMPLETED CELEBRATION SCREEN
+       ====================================================================== -->
+  <section id="screen-complete" class="screen screen--celebrate" aria-label="Level Completed">
+    <div class="celebrate-card">
+      <div id="complete-ribbon" class="celebrate-ribbon">🎉 Door Unlocked! 🎉</div>
+      <h2 id="complete-headline" class="celebrate-title">Amazing! You did it!</h2>
+      <p id="complete-subtitle" class="celebrate-subtitle">You cleaned every single item!</p>
+
+      <div id="complete-stars" class="celebrate-stars" aria-label="Stars earned">
+        <span class="big-star" data-star="1">⭐</span>
+        <span class="big-star" data-star="2">⭐</span>
+        <span class="big-star" data-star="3">⭐</span>
+      </div>
+
+      <div class="sticker-reward-box">
+        <span id="complete-sticker-icon" class="sticker-reward-icon">🛏️</span>
+        <div class="sticker-reward-info">
+          <span class="sticker-reward-kicker" data-i18n="stickerEarned">Sticker Earned!</span>
+          <strong id="complete-sticker-name" class="sticker-reward-name">Tidy Bear</strong>
+        </div>
+      </div>
+
+      <!-- Good Habit Practiced Callout -->
+      <div class="habit-complete-box">
+        <span class="habit-complete-label">🌱 <span data-i18n="habitLearned">Good Habit Practiced:</span></span>
+        <p id="complete-habit-text" class="habit-complete-text"></p>
+      </div>
+
+      <div class="celebrate-actions">
+        <button id="btn-complete-next" class="btn-toy btn-toy--green btn-toy--xl">
+          <span id="complete-next-label">Next Level</span>
+          <span class="btn-emoji">➡️</span>
+        </button>
+        <div class="celebrate-secondary-row">
+          <button id="btn-complete-replay" class="btn-toy btn-toy--blue">
+            <span class="btn-emoji">🔄</span>
+            <span data-i18n="playAgain">Play Again</span>
+          </button>
+          <button id="btn-complete-levels" class="btn-toy btn-toy--amber">
+            <span class="btn-emoji">🗺️</span>
+            <span data-i18n="allRooms">All Rooms</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================================
+       SCREEN 5: GAME PROGRESS & GOOD HABITS ALBUM SCREEN
+       ====================================================================== -->
+  <section id="screen-progress" class="screen screen--modal" aria-label="Game Progress">
+    <div class="panel-shell panel-shell--wide">
+      <header class="panel-header">
+        <button id="btn-progress-home" class="btn-icon" title="Home" aria-label="Back to Home">🏠</button>
+        <div class="panel-title-wrap">
+          <h2 class="panel-title" data-i18n="progressTitle">My Progress &amp; Good Habits</h2>
+          <p class="panel-subtitle" data-i18n="progressSub">Look how neat, tidy, and responsible you are becoming!</p>
+        </div>
+        <div class="panel-header-right">
+          <div class="lang-switch lang-switch--compact" data-lang-switch>
+            <button type="button" class="lang-btn is-selected" data-set-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-set-lang="si">සිංහල</button>
+          </div>
+          <button id="btn-progress-levels" class="btn-icon" title="Levels" aria-label="Choose Room">🗺️</button>
+          <button class="btn-icon btn-sound-toggle" data-sound-btn title="Toggle Sound" aria-label="Toggle Sound">
+            <span class="sound-icon">🔊</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="progress-stats-row progress-stats-row--four">
+        <div class="stat-tile stat-tile--amber">
+          <span class="stat-icon">⭐</span>
+          <strong id="prog-total-stars" class="stat-value">0 / 45</strong>
+          <span class="stat-label" data-i18n="starsCollected">Stars Collected</span>
+        </div>
+        <div class="stat-tile stat-tile--green">
+          <span class="stat-icon">🏠</span>
+          <strong id="prog-rooms-done" class="stat-value">0 / 15</strong>
+          <span class="stat-label" data-i18n="roomsCleaned">Rooms Cleaned</span>
+        </div>
+        <div class="stat-tile stat-tile--blue">
+          <span class="stat-icon">✨</span>
+          <strong id="prog-items-done" class="stat-value">0</strong>
+          <span class="stat-label" data-i18n="itemsOrganized">Items Organized</span>
+        </div>
+        <div class="stat-tile stat-tile--purple">
+          <span id="prog-rank-icon" class="stat-icon">🌱</span>
+          <strong id="prog-rank-name" class="stat-value stat-value--sm">Little Helper</strong>
+          <span class="stat-label" data-i18n="neatnessRank">Tidy Hero Rank</span>
+        </div>
+      </div>
+
+      <div class="journey-bar-wrap">
+        <div class="journey-bar-header">
+          <span data-i18n="journeyTitle">Super Tidy Journey (15 Rooms)</span>
+          <strong id="prog-percent">0%</strong>
+        </div>
+        <div class="journey-track">
+          <div id="prog-journey-fill" class="journey-fill"></div>
+        </div>
+      </div>
+
+      <h3 class="sticker-section-title" data-i18n="stickersTitle">My Room Stickers &amp; Good Habits</h3>
+      <div id="stickers-grid" class="stickers-grid">
+        <!-- Dynamically rendered for all 15 rooms & habits by js/app.js -->
+      </div>
+
+      <div class="progress-footer">
+        <button id="btn-progress-continue" class="btn-toy btn-toy--green">
+          <span class="btn-emoji">▶️</span>
+          <span data-i18n="continuePlaying">Continue Playing</span>
+        </button>
+        <button id="btn-progress-reset" class="btn-reset" data-i18n="resetProgress">Reset Progress</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Libraries & Game Modules (runs cleanly via file:// or http://) -->
+  <script src="libs/three.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/roomBuilder.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
